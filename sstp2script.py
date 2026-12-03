@@ -2,12 +2,12 @@
 """sstp2script.py: receive SSTP and write what the ghost says as
 plain-text files for script2voicevox.py.
 
-Listens for SEND SSTP/1.1 requests. In the Script header only the
-casting tags \\0 and \\1 are used: they choose the voice. Every
-other SakuraScript tag is ignored completely. The escapes \\\\ and
-\\% become the literal characters they stand for. Each run of text
-under one scope becomes one file in --out (default ./txt_queue),
-named <uuid>_<modelid>.txt and holding nothing but the plain text;
+Listens for SEND SSTP/1.1 requests. In the Script header, the
+tags that take effect are the casting tags \\0 and \\1: they
+choose the voice. The escapes \\\\ and \\% become the literal
+characters they stand for. Each run of text under one scope
+becomes one file in --out (default ./txt_queue), named
+<uuid>_<modelid>.txt and holding the plain text;
 <uuid> is a monotonic UUIDv7, so name order is arrival order. The
 model id is resolved here, where the script is seen: --main
 (default 108, Tohoku Kiritan normal) speaks \\0 and --sub
@@ -17,9 +17,9 @@ tag belongs to \\0, as in SakuraScript.
 Files are written under a temporary name and renamed into place,
 and the 200 reply is sent only after the files are in the queue:
 the sender is answered as soon as the text is queued, while the
-synthesis happens later in script2voicevox.py. A request that is
-not SEND, or has no Script header, is answered 400 and writes
-nothing.
+synthesis happens later in script2voicevox.py. A SEND request
+with a Script header is queued and answered 200; any other
+request is answered 400, before any file is written.
 
 Usage:
   uv run sstp2script.py [--host H] [--port P] [--out DIR]

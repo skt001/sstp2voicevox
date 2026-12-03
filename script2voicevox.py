@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
 """script2voicevox.py: turn the text queue into speech, and play it.
 
-Resident. The loop works two queues, in the shape autoplay.py had:
+Resident. The loop works two queues:
 
   --txt-queue (default ./txt_queue) holds <uuid>_<modelid>.txt
-  files written by sstp2script.py, plain Japanese text and nothing
-  else. Each one, smallest name first (the names lead with a
-  UUIDv7, so name order is arrival order), is synthesized with the
-  style id in its name and written to --voice-queue (default
-  ./voice_queue) as <uuid>.wav; the text file then moves to
+  files written by sstp2script.py, holding plain Japanese text.
+  Each one, smallest name first (the names lead with a
+  UUIDv7, so name order is arrival order), is split into sentences
+  and synthesized sentence by sentence with the style id in its
+  name; each sentence's wav is written to --voice-queue (default
+  ./voice_queue) under a fresh monotonic UUIDv7 name, so name
+  order there is sentence order. The text file then moves to
   --txt-done (default ./txt_done).
+
+  The split is there because synthesis is per-utterance work: a
+  whole long text in one call can exhaust the engine. Sentences
+  end at 。, ！ or ？; a ". " (period and space) also splits, as
+  the separator between items in a longer manuscript.
 
   --voice-queue holds wav files. Each one, smallest name first, is
   played once with the player command (default aplay) and then
@@ -19,22 +26,24 @@ Synthesis is the VOICEVOX ENGINE's HTTP API (default
 http://localhost:50021): /audio_query, then /synthesis, the same
 two calls voice-sample.py makes. The engine is the one already
 installed on the machine (on deskmini, the vvpp engine run
-standalone); this program holds no models of its own. The engine
-is needed only at the moment a text is synthesized: playing the
-voice queue works without it, as autoplay did on its own.
+standalone), and its models do the synthesis. The engine is
+needed only at the moment a text is synthesized; the voice
+queue plays on the player alone.
 
-Nothing is ever deleted; the two done folders keep the evidence
-and allow replays. A file whose destination name is already taken
+Every processed file moves to its done folder and stays there,
+ready to replay. A file whose destination name is already taken
 in a done folder is renamed by prepending "_" until its name is
-free, so a done file is never overwritten. Wavs are written under
-a temporary name and renamed into place, so a wav in the queue is
-always complete.
+free. Wavs are written under a temporary name and renamed into
+place, so a wav in the queue is always complete.
 
 A synthesis or playback failure stops the run with an error,
-leaving the file in its queue: a broken audio path should be
-noticed, not worked around. Text files whose names do not parse
-as <uuid>_<modelid>.txt are not this program's; they are left
-alone.
+leaving the file in its queue, so a broken audio path surfaces
+at once. When a synthesis fails partway through a text, the
+sentences already synthesized stay in the voice queue and the
+text stays in the text queue, so a later run synthesizes that
+text again from its first sentence. The program handles the
+text files named <uuid>_<modelid>.txt; every other file in the
+folder stays as it is.
 
 Usage:
   uv run script2voicevox.py [--txt-queue DIR] [--txt-done DIR]
@@ -45,6 +54,8 @@ Exit codes: 0 stopped by Ctrl-C, 1 synthesis or playback
 failure, or bad folders.
 """
 import argparse
+import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -54,6 +65,40 @@ import urllib.request
 from pathlib import Path
 
 TIMEOUT = 120  # seconds per request; CPU synthesis is slow
+
+
+class Uuid7:
+    """Monotonic UUIDv7 generator: the millisecond timestamp leads,
+    a per-millisecond sequence in the rand_a field keeps values
+    strictly increasing within the same millisecond."""
+
+    def __init__(self) -> None:
+        self.last_ms = 0
+        self.seq = 0
+
+    def next(self) -> str:
+        ms = time.time_ns() // 1_000_000
+        if ms == self.last_ms:
+            self.seq += 1
+        else:
+            self.last_ms = ms
+            self.seq = 0
+        value = ((ms & 0xFFFFFFFFFFFF) << 80
+                 | 0x7 << 76
+                 | (self.seq & 0xFFF) << 64
+                 | 0x2 << 62
+                 | secrets.randbits(62))
+        h = f"{value:032x}"
+        return (f"{h[0:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}")
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split a text into sentences. A sentence ends at 。, ！ or
+    ？; a ". " (period and following whitespace) also splits.
+    The punctuation stays with its sentence; empty pieces and
+    surrounding whitespace are dropped."""
+    parts = re.split(r"(?<=[。！？])\s*|(?<=\.)\s+", text)
+    return [p.strip() for p in parts if p.strip()]
 
 
 def play_one(player: str, path: Path) -> int:
@@ -97,28 +142,31 @@ def synthesize(engine: str, style_id: int, text: str) -> bytes:
 
 
 def convert(engine: str, txt_queue: Path, txt_done: Path,
-            voice_queue: Path) -> bool:
-    """Synthesize every queued text, smallest name first. Returns
-    False when a synthesis failed and the run must stop."""
+            voice_queue: Path, names: Uuid7) -> bool:
+    """Synthesize every queued text, smallest name first, one
+    sentence at a time under fresh UUIDv7 names. Returns False
+    when a synthesis failed and the run must stop."""
     texts = sorted(p for p in txt_queue.iterdir()
                    if p.is_file() and parse_text_name(p.name))
     for path in texts:
-        uuid, model_id = parse_text_name(path.name)
+        _, model_id = parse_text_name(path.name)
         text = path.read_text(encoding="utf-8")
-        try:
-            wav = synthesize(engine, model_id, text)
-        except Exception as e:
-            print(f"synthesis failed: {path.name} "
-                  f"(style {model_id}): {e} (left in {txt_queue})",
-                  file=sys.stderr)
-            return False
-        filename = f"{uuid}.wav"
-        tmp = voice_queue / f".tmp-{filename}"
-        tmp.write_bytes(wav)
-        tmp.rename(voice_queue / filename)
+        for sentence in split_sentences(text):
+            try:
+                wav = synthesize(engine, model_id, sentence)
+            except Exception as e:
+                print(f"synthesis failed: {path.name} "
+                      f"(style {model_id}): {e} "
+                      f"(left in {txt_queue})", file=sys.stderr)
+                return False
+            filename = f"{names.next()}.wav"
+            tmp = voice_queue / f".tmp-{filename}"
+            tmp.write_bytes(wav)
+            tmp.rename(voice_queue / filename)
+            print(f"synthesized: {path.name} -> {filename}",
+                  flush=True)
         dest = free_dest(txt_done, path.name)
         shutil.move(str(path), str(dest))
-        print(f"synthesized: {path.name} -> {filename}", flush=True)
     return True
 
 
@@ -179,10 +227,11 @@ def main() -> int:
     print(f"script2voicevox: engine at {args.engine}; "
           f"{txt_queue} -> {voice_queue} -> {voice_done} "
           f"via {args.player}", flush=True)
+    names = Uuid7()
     try:
         while True:
             if not convert(args.engine, txt_queue, txt_done,
-                           voice_queue):
+                           voice_queue, names):
                 return 1
             if not play(voice_queue, voice_done, args.player):
                 return 1
