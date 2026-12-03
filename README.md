@@ -1,0 +1,81 @@
+# sstp2voicevox
+
+SSTP で届いたゴーストの発話を、VOICEVOX の声で読み上げるための道具一式。
+
+    送信側 --SSTP--> sstp2script.py --txt--> script2voicevox.py --wav--> スピーカー
+                        txt_queue              voice_queue
+
+## sstp2script.py（受信側）
+
+SEND SSTP/1.1 を待ち受ける。Script の中で使うタグは \0 と \1 の
+キャスティングタグだけで、他のタグは完全に無視する。\\ と \% の
+エスケープは文字に戻す。スコープごとの発話が、平文だけを持つ
+テキストファイルになる。
+
+    uv run sstp2script.py [--host H] [--port P] [--out DIR]
+                          [--main ID] [--sub ID]
+
+- ファイル名は <uuid>_<modelid>.txt。<uuid> は UUIDv7 で、名前順が
+  到着順になる。<modelid> は、このファイルを見る側ではなく書く側が
+  決める。\0 が --main（デフォルト 108、東北きりたん ノーマル）、
+  \1 が --sub（デフォルト 3、ずんだもん ノーマル）
+- ファイルがキューに入ってから 200 を返す。合成は後段の仕事なので、
+  送信側は待たされない
+- SEND でない、または Script ヘッダの無いリクエストには 400 を返し、
+  何も書かない
+
+## script2voicevox.py（変換と再生）
+
+常駐する。あとは2つのキューを名前順に処理し続ける。
+
+    uv run script2voicevox.py [--txt-queue DIR] [--txt-done DIR]
+        [--voice-queue DIR] [--voice-done DIR] [--player CMD]
+        [--engine URL] [--interval SEC]
+
+- txt_queue の <uuid>_<modelid>.txt を、ファイル名の style id で
+  合成し、voice_queue へ <uuid>.wav として書く。テキストは txt_done へ
+- voice_queue の wav を再生コマンド（デフォルト aplay）で鳴らし、
+  voice_done へ移す
+- どちらの done でも、名前が重なれば "_" を前に足してずらし、
+  既存のファイルを上書きしない。何も削除しない
+- 合成か再生に失敗したら、そのファイルをキューに残して異常終了する。
+  音の経路の故障は、ごまかさず気付ける形にする
+
+合成は VOICEVOX エンジンの HTTP API（デフォルト
+http://localhost:50021）で行う。voice-sample.py と同じ
+/audio_query → /synthesis の2呼び出し。モデルはエンジン側が
+持つので、この道具自身は資産を持たない。エンジンが必要なのは
+合成の時だけで、voice_queue の再生だけならエンジンなしでも
+動く（旧 autoplay.py と同じ）。
+
+## voice-sample.py（声の聞き比べ）
+
+エンジン（HTTP API、デフォルト http://localhost:50021）の話者一覧から、
+自己紹介のサンプル wav を書く。自己紹介の番号は style id そのもの。
+デフォルトの出力先は ./voice_queue で、script2voicevox.py が
+そのままの順で再生する。
+
+## ヘルパー
+
+エンジンの周りの小さな道具。パイプライン本体とは独立に使える。
+voice-sample.py もこの仲間。配置は、ヘルパーが helper/、
+文書が docs/ で、Drive の開発フォルダを正とする。
+
+- voicevox.sh：テキスト（引数、-f のファイル、標準入力）を
+  渡すと、エンジンの2段階 API を中で回して wav を出す。
+  出力は -o のファイルか標準出力。-s でスタイル ID、
+  --engine で接続先を指定する
+- link-run.sh：エディタが入れたエンジンの run を
+  engine_manifest.json から探し、カレントディレクトリに
+  voicevox-run というシンボリックリンクを作る。エンジン単体を
+  どこからでも起動するための足場
+- proxy.py：Windows 側で動かし、TCP ポートを同じ番号のまま
+  WSL2 へ転送する。デフォルトは 9801（SSTP）と 50021
+  （VOICEVOX）で、--port の繰り返しで追加できる。WSL の中で
+  待ち受ける sstp2script.py へ外から届けるための足場
+
+## 配置の目安
+
+送信側から届く場所で sstp2script.py を、音を出す機械で
+script2voicevox.py を動かす。txt_queue は2者の受け渡し場所で、
+同じ機械なら同じフォルダを指せばよい。

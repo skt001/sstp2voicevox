@@ -1,0 +1,396 @@
+https://voicevox.hiroshiba.jp/ から Linux インストーラー版を入手
+
+skt001@deskmini:[~/voicevox]$ bash VOICEVOX.linux-appimage.0.26.3.sh
++-+-+-+-+-+-+-+-+
+|V|O|I|C|E|V|O|X|
++-+-+-+-+-+-+-+-+-+-+-+-+-+
+        |I|n|s|t|a|l|l|e|r|
++-+-+-+-+-+-+-+-+-+-+-+-+-+
+|f|o|r| |L|i|n|u|x|
++-+-+-+-+-+-+-+-+-+
+[+] Checking installer prerequisites...
+[!] Command '7z', '7zr', '7za' or '7zz' not found
+
+Required to extract compressed files
+
+Ubuntu/Debian:
+    sudo apt install p7zip
+
+CentOS (Enable EPEL repository):
+    sudo dnf install epel-release && sudo dnf install p7zip
+Or
+    sudo yum install epel-release && sudo yum install p7zip
+
+Fedora:
+    sudo dnf install p7zip
+Or
+    sudo yum install p7zip
+
+Arch Linux:
+    sudo pacman -S 7zip
+skt001@deskmini:[~/voicevox]$ sudo apt install p7zip
+[sudo: authenticate] Password:
+Note, selecting '7zip' instead of 'p7zip'
+The following packages were automatically installed and are no longer required:
+  gyp                                   node-json-schema
+  handlebars                            node-json-schema-traverse
+  javascript-common                     node-json-stable-stringify
+  libabsl20260107                       node-jsonify
+  libada-url0-3                         node-jsonparse
+  libcares2                             node-kind-of
+  libjs-events                          node-levn
+  libjs-inherits                        node-loader-runner
+  libjs-prettify                        node-locate-path
+  libjs-regenerate                      node-lodash-packages
+  libjs-source-map                      node-long
+  libjs-sprintf-js                      node-lowercase-keys
+  libllhttp9.3                          node-lru-cache
+  libnotify-bin                         node-map-visit
+  libnotify4                            node-memfs
+  libre2-11                             node-merge-stream
+  libsimdjson29                         node-mimic-fn
+  libssl-dev                            node-mimic-response
+  libuv1-dev                            node-minimatch
+  node-abbrev                           node-minimist
+  node-ampproject-remapping             node-minipass
+  node-ansi-escapes                     node-mixin-deep
+  node-ansi-regex                       node-mkdirp
+  node-ansi-styles                      node-mute-stream
+  node-aproba                           node-n3
+  node-are-we-there-yet                 node-negotiator
+  node-argparse                         node-neo-async
+  node-arrify                           node-npm-run-path
+  node-async                            node-npmlog
+  node-async-each                       node-object-inspect
+  node-auto-bind                        node-object-visit
+  node-babel-plugin-add-module-exports  node-once
+  node-babel7-runtime                   node-optimist
+  node-balanced-match                   node-optionator
+  node-base64-js                        node-osenv
+  node-binary-extensions                node-p-cancelable
+  node-brace-expansion                  node-p-limit
+  node-camelcase                        node-p-locate
+  node-caniuse-lite                     node-p-map
+  node-chalk                            node-pascalcase
+  node-chownr                           node-path-dirname
+  node-chrome-trace-event               node-path-exists
+  node-cjs-module-lexer                 node-path-is-absolute
+  node-cli-boxes                        node-path-is-inside
+  node-cli-cursor                       node-path-type
+  node-cli-table                        node-pify
+  node-cli-truncate                     node-pkg-dir
+  node-cliui                            node-postcss-value-parser
+  node-clone                            node-prelude-ls
+  node-clone-deep                       node-process-nextick-args
+  node-collection-visit                 node-promise-inflight
+  node-color-convert                    node-promise-retry
+  node-color-name                       node-promzard
+  node-colors                           node-prr
+  node-columnify                        node-punycode
+  node-commander                        node-quick-lru
+  node-commondir                        node-randombytes
+  node-component-emitter                node-read
+  node-concat-stream                    node-readable-stream
+  node-console-control-strings          node-rechoir
+  node-convert-source-map               node-regenerate
+  node-core-js                          node-regenerate-unicode-properties
+  node-core-js-pure                     node-regenerator-runtime
+  node-core-util-is                     node-regenerator-transform
+  node-data-uri-to-buffer               node-regexpp
+  node-decompress-response              node-regjsgen
+  node-deep-is                          node-repeat-string
+  node-defaults                         node-require-directory
+  node-define-property                  node-require-from-string
+  node-delegates                        node-resolve
+  node-depd                             node-resolve-cwd
+  node-diff                             node-resolve-from
+  node-electron-to-chromium             node-restore-cursor
+  node-encoding                         node-resumer
+  node-err-code                         node-retry
+  node-error-ex                         node-run-queue
+  node-es-module-lexer                  node-safe-buffer
+  node-escape-string-regexp             node-serialize-javascript
+  node-eslint-utils                     node-set-blocking
+  node-eslint-visitor-keys              node-set-immediate-shim
+  node-esquery                          node-shebang-command
+  node-estraverse                       node-shebang-regex
+  node-esutils                          node-shell-quote
+  node-events                           node-signal-exit
+  node-fancy-log                        node-slash
+  node-fast-deep-equal                  node-slice-ansi
+  node-fast-levenshtein                 node-source-list-map
+  node-fetch                            node-source-map
+  node-find-up                          node-spdx-correct
+  node-flatted                          node-spdx-exceptions
+  node-for-in                           node-spdx-expression-parse
+  node-for-own                          node-spdx-license-ids
+  node-foreground-child                 node-sprintf-js
+  node-fs-readdir-recursive             node-ssri
+  node-fs-write-stream-atomic           node-stack-utils
+  node-function-bind                    node-string-decoder
+  node-gauge                            node-string-width
+  node-get-caller-file                  node-strip-ansi
+  node-get-stream                       node-strip-bom
+  node-get-value                        node-strip-eof
+  node-globals                          node-strip-json-comments
+  node-got                              node-supports-color
+  node-graceful-fs                      node-tapable
+  node-growl                            node-tar
+  node-has-flag                         node-terser
+  node-has-unicode                      node-text-table
+  node-has-value                        node-through
+  node-has-values                       node-time-stamp
+  node-hosted-git-info                  node-to-fast-properties
+  node-iconv-lite                       node-tslib
+  node-ieee754                          node-type-check
+  node-iferr                            node-typedarray
+  node-imurmurhash                      node-unicode-canonical-property-names-ecmascript
+  node-indent-string                    node-unicode-match-property-value-ecmascript
+  node-inherits                         node-unicode-property-aliases-ecmascript
+  node-ini                              node-unique-filename
+  node-interpret                        node-unset-value
+  node-ip                               node-util-deprecate
+  node-ip-regex                         node-uuid
+  node-is-arrayish                      node-v8flags
+  node-is-binary-path                   node-validate-npm-package-license
+  node-is-buffer                        node-wcwidth.js
+  node-is-descriptor                    node-webpack-sources
+  node-is-extendable                    node-wide-align
+  node-is-extglob                       node-widest-line
+  node-is-path-cwd                      node-wordwrap
+  node-is-plain-obj                     node-wrap-ansi
+  node-is-plain-object                  node-wrappy
+  node-is-stream                        node-write
+  node-is-windows                       node-write-file-atomic
+  node-isarray                          node-xtend
+  node-isexe                            node-y18n
+  node-isobject                         node-yallist
+  node-js-tokens                        node-yaml
+  node-jsesc                            nodejs
+  node-json-buffer                      wabt
+  node-json-parse-better-errors
+Use 'sudo apt autoremove' to remove them.
+
+Installing:
+  7zip
+
+Suggested packages:
+  7zip-standalone  7zip-rar
+
+Summary:
+  Upgrading: 0, Installing: 1, Removing: 0, Not Upgrading: 7
+  Download size: 2009 kB
+  Space needed: 6793 kB / 1006 GB available
+
+Get:1 http://archive.ubuntu.com/ubuntu resolute/universe amd64 7zip amd64 26.00+dfsg-1 [2009 kB]
+Fetched 2009 kB in 9s (216 kB/s)
+Selecting previously unselected package 7zip.
+(Reading database ... 81521 files and directories currently installed.)
+Preparing to unpack .../7zip_26.00+dfsg-1_amd64.deb ...
+Unpacking 7zip (26.00+dfsg-1) ...
+Setting up 7zip (26.00+dfsg-1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+skt001@deskmini:[~/voicevox]$ bash VOICEVOX.linux-appimage.0.26.3.sh
++-+-+-+-+-+-+-+-+
+|V|O|I|C|E|V|O|X|
++-+-+-+-+-+-+-+-+-+-+-+-+-+
+        |I|n|s|t|a|l|l|e|r|
++-+-+-+-+-+-+-+-+-+-+-+-+-+
+|f|o|r| |L|i|n|u|x|
++-+-+-+-+-+-+-+-+-+
+[+] Checking installer prerequisites...
+[-] 7z command: 7z
+[-] Install directory: /home/skt001/.voicevox
+[+] Downloading https://github.com/VOICEVOX/voicevox/releases/download/0.26.3/linux-appimage.7z.txt...
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0
+100     91 100     91   0      0    190      0                              0
+
+[+] Downloading https://github.com/VOICEVOX/voicevox/releases/download/0.26.3/VOICEVOX.AppImage.7z.001...
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0
+100 109.9M 100 109.9M   0      0  7.26M      0   00:15   00:15          6.85M
+VOICEVOX.AppImage.7z.001: OK
+[+] Extracting archive...
+
+7-Zip 26.00 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-02-12
+ 64-bit locale=C.UTF-8 Threads:4 OPEN_MAX:10240, ASM
+
+Scanning the drive for archives:
+1 file, 115303339 bytes (110 MiB)
+
+Extracting archive: VOICEVOX.AppImage.7z.001
+--
+Path = VOICEVOX.AppImage.7z.001
+Type = Split
+Physical Size = 115303339
+Volumes = 1
+Total Physical Size = 115303339
+----
+Path = VOICEVOX.AppImage.7z
+Size = 115303339
+--
+Path = VOICEVOX.AppImage.7z
+Type = 7z
+Physical Size = 115303339
+Headers Size = 138
+Method = Copy
+Solid = -
+Blocks = 1
+
+Everything is Ok
+
+Size:       115303201
+Compressed: 115303339
+[+] Dumping version...
+[+] Creating uninstaller...
+[+] Removing split archives...
+[+] Removing VOICEVOX.AppImage.7z.001...
+[+] Removing archive list (list.txt)...
+[+] Extracting desktop entry...
+[+] Installing desktop entry...
+[+] Installing icon...
+[+] Registering file association...
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+100   1112 100   1112   0      0   2538      0                              0
+[+] Updating file association database...
+[+] Updating desktop file database...
+[-] Skipped: Command 'update-desktop-database' not found
+[+] Removing temporal directory...
+[+] All done! VOICEVOX 0.26.3 has been installed under '/home/skt001/.voicevox'.
+
+
+skt001@deskmini:[~/.voicevox]$ ./VOICEVOX.AppImage
+Environment: production, appData: voicevox
+configMigration014: /home/skt001/.config/voicevox/config.json not exists, do nothing
+[ConfigManager] Config file does not exist. Creating default config...
+[ConfigManager] Saving config...
+[23:14:44.499] [info]  [ConfigManager] Config file does not exist. Creating default config...
+[23:14:44.502] [info]  [ConfigManager] Saving config...
+[AppStateController] No default engine found. Launching welcome window.
+[23:14:44.843] [info]  [AppStateController] No default engine found. Launching welcome window.
+
+ここからGUIで設定
+
+1.87Gほどモデルダウンロード待ち
+
+[WelcomeIpcMainHandle] Engine 074fc39e-678b-4c13-8916-ffca8d505d1d install progress: 100.00%
+[23:21:52.005] [info]  [WelcomeIpcMainHandle] Engine 074fc39e-678b-4c13-8916-ffca8d505d1d install progress: 100.00%
+[vvppFile] Removing temporary file /tmp/vvpp-1796134872816
+[23:21:52.006] [info]  [vvppFile] Removing temporary file /tmp/vvpp-1796134872816
+[multiDownloader] Delete downloaded file: /home/skt001/voicevox_engine-linux-cpu-x64-0.26.2.001.vvppp
+[multiDownloader] Delete downloaded file: /home/skt001/voicevox_engine-linux-cpu-x64-0.26.2.002.vvppp
+[23:21:52.474] [info]  [multiDownloader] Delete downloaded file: /home/skt001/voicevox_engine-linux-cpu-x64-0.26.2.001.vvppp
+[23:21:52.475] [info]  [multiDownloader] Delete downloaded file: /home/skt001/voicevox_engine-linux-cpu-x64-0.26.2.002.vvppp
+[23:21:52.881] [info]  Engine package 074fc39e-678b-4c13-8916-ffca8d505d1d installation completed.
+[EngineInfoManager] Loaded VVPP engine: 074fc39e-678b-4c13-8916-ffca8d505d1d
+[EngineInfoManager] Loaded VVPP engine: 074fc39e-678b-4c13-8916-ffca8d505d1d
+[23:21:52.888] [info]  [EngineInfoManager] Loaded VVPP engine: 074fc39e-678b-4c13-8916-ffca8d505d1d
+[23:21:52.888] [info]  [EngineInfoManager] Loaded VVPP engine: 074fc39e-678b-4c13-8916-ffca8d505d1d
+
+となってて多分起動中
+
+GUIでエディタを起動を選び 利用規約に同意など
+サンプルボイスを聞いたりしたら右上で完了ボタンを押す
+デーア他提供に同意したり拒否したり
+
+うーんこれはサーバーでAPI待機のやつじゃないな
+
+いやこれで動いてるようだ
+
+skt001@deskmini:[~/.voicevox]$ curl http://localhost:50021/speakers
+[{"name":"四国めたん","speaker_uuid":"7ffcb7ce-00ec-4bdc-82cd-45a8889e43ff","styles":[{"name":"ノーマル","id":2,"type":"streaming_talk"},{"name":"あまあま","id":0,"type":"streaming_talk"},{"name":"ツンツン","id":6,"type":"streaming_talk"},{"name":"セクシー","id":4,"type":"streaming_talk"},{"name":"ささやき","id":36,"type":"streaming_talk"},{"name":"ヒソヒソ","id":37,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"ずんだもん","speaker_uuid":"388f246b-8c41-4ac1-8e2d-5d79f3ff56d9","styles":[{"name":"ノーマル","id":3,"type":"streaming_talk"},{"name":"あまあま","id":1,"type":"streaming_talk"},{"name":"ツンツン","id":7,"type":"streaming_talk"},{"name":"セクシー","id":5,"type":"streaming_talk"},{"name":"ささやき","id":22,"type":"streaming_talk"},{"name":"ヒソヒソ","id":38,"type":"streaming_talk"},{"name":"ヘロヘロ","id":75,"type":"streaming_talk"},{"name":"なみだめ","id":76,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"春日部つむぎ","speaker_uuid":"35b2c544-660e-401e-b503-0e14c635303a","styles":[{"name":"ノーマル","id":8,"type":"streaming_talk"}],"version":"0.16.1","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"雨晴はう","speaker_uuid":"3474ee95-c274-47f9-aa1a-8322163d96f1","styles":[{"name":"ノーマル","id":10,"type":"streaming_talk"}],"version":"0.16.1","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"波音リツ","speaker_uuid":"b1a81618-b27b-40d2-b0ea-27a9ad408c4b","styles":[{"name":"ノーマル","id":9,"type":"streaming_talk"},{"name":"クイーン","id":65,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"玄野武宏","speaker_uuid":"c30dc15a-0992-4f8d-8bb8-ad3b314e6a6f","styles":[{"name":"ノーマル","id":11,"type":"streaming_talk"},{"name":"喜び","id":39,"type":"streaming_talk"},{"name":"ツンギレ","id":40,"type":"streaming_talk"},{"name":"悲しみ","id":41,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"白上虎太郎","speaker_uuid":"e5020595-5c5d-4e87-b849-270a518d0dcf","styles":[{"name":"ふつう","id":12,"type":"streaming_talk"},{"name":"わーい","id":32,"type":"streaming_talk"},{"name":"びくびく","id":33,"type":"streaming_talk"},{"name":"おこ","id":34,"type":"streaming_talk"},{"name":"びえーん","id":35,"type":"streaming_talk"}],"version":"0.16.1","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"青山龍星","speaker_uuid":"4f51116a-d9ee-4516-925d-21f183e2afad","styles":[{"name":"ノーマル","id":13,"type":"streaming_talk"},{"name":"熱血","id":81,"type":"streaming_talk"},{"name":"不機嫌","id":82,"type":"streaming_talk"},{"name":"喜び","id":83,"type":"streaming_talk"},{"name":"しっとり","id":84,"type":"streaming_talk"},{"name":"かなしみ","id":85,"type":"streaming_talk"},{"name":"囁き","id":86,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"冥鳴ひまり","speaker_uuid":"8eaad775-3119-417e-8cf4-2a10bfd592c8","styles":[{"name":"ノーマル","id":14,"type":"streaming_talk"}],"version":"0.16.1","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"九州そら","speaker_uuid":"481fb609-6446-4870-9f46-90c4dd623403","styles":[{"name":"ノーマル","id":16,"type":"streaming_talk"},{"name":"あまあま","id":15,"type":"streaming_talk"},{"name":"ツンツン","id":18,"type":"streaming_talk"},{"name":"セクシー","id":17,"type":"streaming_talk"},{"name":"ささやき","id":19,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"もち子さん","speaker_uuid":"9f3ee141-26ad-437e-97bd-d22298d02ad2","styles":[{"name":"ノーマル","id":20,"type":"streaming_talk"},{"name":"セクシー／あん子","id":66,"type":"streaming_talk"},{"name":"泣き","id":77,"type":"streaming_talk"},{"name":"怒り","id":78,"type":"streaming_talk"},{"name":"喜び","id":79,"type":"streaming_talk"},{"name":"のんびり","id":80,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"剣崎雌雄","speaker_uuid":"1a17ca16-7ee5-4ea5-b191-2f02ace24d21","styles":[{"name":"ノーマル","id":21,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"WhiteCUL","speaker_uuid":"67d5d8da-acd7-4207-bb10-b5542d3a663b","styles":[{"name":"ノーマル","id":23,"type":"streaming_talk"},{"name":"たのしい","id":24,"type":"streaming_talk"},{"name":"かなしい","id":25,"type":"streaming_talk"},{"name":"びえーん","id":26,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"後鬼","speaker_uuid":"0f56c2f2-644c-49c9-8989-94e11f7129d0","styles":[{"name":"人間ver.","id":27,"type":"streaming_talk"},{"name":"ぬいぐるみver.","id":28,"type":"streaming_talk"},{"name":"人間（怒り）ver.","id":87,"type":"streaming_talk"},{"name":"鬼ver.","id":88,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"No.7","speaker_uuid":"044830d2-f23b-44d6-ac0d-b5d733caa900","styles":[{"name":"ノーマル","id":29,"type":"streaming_talk"},{"name":"アナウンス","id":30,"type":"streaming_talk"},{"name":"読み聞かせ","id":31,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"ちび式じい","speaker_uuid":"468b8e94-9da4-4f7a-8715-a22a48844f9e","styles":[{"name":"ノーマル","id":42,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"櫻歌ミコ","speaker_uuid":"0693554c-338e-4790-8982-b9c6d476dc69","styles":[{"name":"ノーマル","id":43,"type":"streaming_talk"},{"name":"第二形態","id":44,"type":"streaming_talk"},{"name":"ロリ","id":45,"type":"streaming_talk"}],"version":"0.16.1","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"小夜/SAYO","speaker_uuid":"a8cc6d22-aad0-4ab8-bf1e-2f843924164a","styles":[{"name":"ノーマル","id":46,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"ナースロボ＿タイプＴ","speaker_uuid":"882a636f-3bac-431a-966d-c5e6bba9f949","styles":[{"name":"ノーマル","id":47,"type":"streaming_talk"},{"name":"楽々","id":48,"type":"streaming_talk"},{"name":"恐怖","id":49,"type":"streaming_talk"},{"name":"内緒話","id":50,"type":"streaming_talk"}],"version":"0.16.1","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"†聖騎士 紅桜†","speaker_uuid":"471e39d2-fb11-4c8c-8d89-4b322d2498e0","styles":[{"name":"ノーマル","id":51,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"雀松朱司","speaker_uuid":"0acebdee-a4a5-4e12-a695-e19609728e30","styles":[{"name":"ノーマル","id":52,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"麒ヶ島宗麟","speaker_uuid":"7d1e7ba7-f957-40e5-a3fc-da49f769ab65","styles":[{"name":"ノーマル","id":53,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"春歌ナナ","speaker_uuid":"ba5d2428-f7e0-4c20-ac41-9dd56e9178b4","styles":[{"name":"ノーマル","id":54,"type":"streaming_talk"}],"version":"0.16.1","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"猫使アル","speaker_uuid":"00a5c10c-d3bd-459f-83fd-43180b521a44","styles":[{"name":"ノーマル","id":55,"type":"streaming_talk"},{"name":"おちつき","id":56,"type":"streaming_talk"},{"name":"うきうき","id":57,"type":"streaming_talk"},{"name":"つよつよ","id":110,"type":"streaming_talk"},{"name":"へろへろ","id":111,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"猫使ビィ","speaker_uuid":"c20a2254-0349-4470-9fc8-e5c0f8cf3404","styles":[{"name":"ノーマル","id":58,"type":"streaming_talk"},{"name":"おちつき","id":59,"type":"streaming_talk"},{"name":"人見知り","id":60,"type":"streaming_talk"},{"name":"つよつよ","id":112,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"中国うさぎ","speaker_uuid":"1f18ffc3-47ea-4ce0-9829-0576d03a7ec8","styles":[{"name":"ノーマル","id":61,"type":"streaming_talk"},{"name":"おどろき","id":62,"type":"streaming_talk"},{"name":"こわがり","id":63,"type":"streaming_talk"},{"name":"へろへろ","id":64,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"栗田まろん","speaker_uuid":"04dbd989-32d0-40b4-9e71-17c920f2a8a9","styles":[{"name":"ノーマル","id":67,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"あいえるたん","speaker_uuid":"dda44ade-5f9c-4a3a-9d2c-2a976c7476d9","styles":[{"name":"ノーマル","id":68,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"満別花丸","speaker_uuid":"287aa49f-e56b-4530-a469-855776c84a8d","styles":[{"name":"ノーマル","id":69,"type":"streaming_talk"},{"name":"元気","id":70,"type":"streaming_talk"},{"name":"ささやき","id":71,"type":"streaming_talk"},{"name":"ぶりっ子","id":72,"type":"streaming_talk"},{"name":"ボーイ","id":73,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"琴詠ニア","speaker_uuid":"97a4af4b-086e-4efd-b125-7ae2da85e697","styles":[{"name":"ノーマル","id":74,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"Voidoll","speaker_uuid":"0ebe2c7d-96f3-4f0e-a2e3-ae13fe27c403","styles":[{"name":"ノーマル","id":89,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"NOTHING"}},{"name":"ぞん子","speaker_uuid":"0156da66-4300-474a-a398-49eb2e8dd853","styles":[{"name":"ノーマル","id":90,"type":"streaming_talk"},{"name":"低血圧","id":91,"type":"streaming_talk"},{"name":"覚醒","id":92,"type":"streaming_talk"},{"name":"実況風","id":93,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"中部つるぎ","speaker_uuid":"4614a7de-9829-465d-9791-97eb8a5f9b86","styles":[{"name":"ノーマル","id":94,"type":"streaming_talk"},{"name":"怒り","id":95,"type":"streaming_talk"},{"name":"ヒソヒソ","id":96,"type":"streaming_talk"},{"name":"おどおど","id":97,"type":"streaming_talk"},{"name":"絶望と敗北","id":98,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"離途","speaker_uuid":"3b91e034-e028-4acb-a08d-fbdcd207ea63","styles":[{"name":"ノーマル","id":99,"type":"streaming_talk"},{"name":"シリアス","id":101,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"黒沢冴白","speaker_uuid":"0b466290-f9b6-4718-8d37-6c0c81e824ac","styles":[{"name":"ノーマル","id":100,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"ユーレイちゃん","speaker_uuid":"462cd6b4-c088-42b0-b357-3816e24f112e","styles":[{"name":"ノーマル","id":102,"type":"streaming_talk"},{"name":"甘々","id":103,"type":"streaming_talk"},{"name":"哀しみ","id":104,"type":"streaming_talk"},{"name":"ささやき","id":105,"type":"streaming_talk"},{"name":"ツクモちゃん","id":106,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"東北ずん子","speaker_uuid":"80802b2d-8c75-4429-978b-515105017010","styles":[{"name":"ノーマル","id":107,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"東北きりたん","speaker_uuid":"1bd6b32b-d650-4072-bbe5-1d0ef4aaa28b","styles":[{"name":"ノーマル","id":108,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"東北イタコ","speaker_uuid":"ab4c31a3-8769-422a-b412-708f5ae637e8","styles":[{"name":"ノーマル","id":109,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"あんこもん","speaker_uuid":"3be49e15-34bb-48a0-9e2f-9b80c96e9905","styles":[{"name":"ノーマル","id":113,"type":"streaming_talk"},{"name":"つよつよ","id":114,"type":"streaming_talk"},{"name":"よわよわ","id":115,"type":"streaming_talk"},{"name":"けだるげ","id":116,"type":"streaming_talk"},{"name":"ささやき","id":117,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"SELF_ONLY"}},{"name":"夜語トバリ","speaker_uuid":"d3be2066-205b-47f6-8818-1d93a9ca9cef","styles":[{"name":"ノーマル","id":118,"type":"streaming_talk"},{"name":"明るい","id":119,"type":"streaming_talk"},{"name":"哀しみ","id":120,"type":"streaming_talk"},{"name":"呆れ","id":121,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"暁記ミタマ","speaker_uuid":"aca7de06-9ff9-49a3-9f08-9d3bc19689e5","styles":[{"name":"ノーマル","id":122,"type":"streaming_talk"},{"name":"怒り","id":123,"type":"streaming_talk"},{"name":"哀しみ","id":124,"type":"streaming_talk"},{"name":"ささやき","id":125,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"里石ユカ","speaker_uuid":"cc7baa71-6c74-4399-803b-b60576176a08","styles":[{"name":"つぼみ","id":126,"type":"streaming_talk"}],"version":"0.17.0","supported_features":{"permitted_synthesis_morphing":"ALL"}},{"name":"ブイブイ・コバコ","speaker_uuid":"0d1745d9-ba28-4bf1-b792-3e670ee980ee","styles":[{"name":"ノーマル","id":127,"type":"streaming_talk"}],"version":"0.17.1","supported_features":{"permitted_synthesis_morphing":"ALL"}}]
+
+https://note.com/rcat999/n/n36a3bd9cc884 
+ここで
+
+skt001@deskmini:[~/.voicevox]$ curl -s -X POST \
+  "http://localhost:50021/audio_query?speaker=3" \
+  --get --data-urlencode "text=こんにちは、音声合成のテストです" \
+  -o query.json
+skt001@deskmini:[~/.voicevox]$ curl -s -X POST \
+  -H "Content-Type: application/json" \
+  -d @query.json \
+  "http://localhost:50021/synthesis?speaker=3" \
+  -o test.wav
+skt001@deskmini:[~/.voicevox]$ aplay test.wav
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 24000 Hz, Mono
+
+出来た
+
+skt001@deskmini:[~/.voicevox]$ curl -s -X POST "http://localhost:50021/audio_query?speaker=3" --get --data-urlencode "text=こんにちは、音声合成のテストです" | curl -s -X POST -H "Content-Type: application/json" -d @- "http://localhost:50021/synthesis?speaker=3" -o test.wav && aplay test.wav
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 24000 Hz, Mono
+
+skt001@deskmini:[~/.voicevox]$ time bash -c 'curl -s -X POST "http://localhost:50021/audio_query?speaker=3" --get --data
+-urlencode "text=こんにちは、音声合成のテストです" | curl -s -X POST -H "Content-Type: application/json" -d @- "http://l
+ocalhost:50021/synthesis?speaker=3" -o test.wav && aplay test.wav'
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 24000 Hz, Mono
+
+real    0m7.778s
+user    0m0.013s
+sys     0m0.029s
+
+これはバッチリだろう
+
+skt001@deskmini:[~/.voicevox]$ find ~ -name "engine_manifest.json" 2>/dev/null
+/home/skt001/.config/voicevox/vvpp-engines/VOICEVOX_Engine+074fc39e-678b-4c13-8916-ffca8d505d1d/engine_manifest.json
+
+skt001@deskmini:[~/.voicevox]$ cd /home/skt001/.config/voicevox/vvpp-engines/VOICEVOX_Engine+074fc39e-678b-4c13-8916-ffc
+a8d505d1d/
+
+skt001@deskmini:[~/.config/voicevox/vvpp-engines/VOICEVOX_Engine+074fc39e-678b-4c13-8916-ffca8d505d1d]$ ls -al
+total 35516
+drwxr-xr-x  5 skt001 skt001     4096 Dec  1 23:21 .
+drwxr-xr-x  4 skt001 skt001     4096 Dec  1 23:21 ..
+drwxr-xr-x 20 skt001 skt001     4096 Nov 14 18:23 engine_internal
+-rw-r--r--  1 skt001 skt001     2475 Nov 14 18:23 engine_manifest.json
+-rw-r--r--  1 skt001 skt001  4240016 Nov  2 21:33 libvoicevox_core.so
+-rw-r--r--  1 skt001 skt001 22046944 Nov  2 21:34 libvoicevox_onnxruntime.so
+-rw-r--r--  1 skt001 skt001   730977 Nov 14 18:23 licenses.json
+drwxr-xr-x  2 skt001 skt001     4096 Nov  5 22:09 model
+drwxr-xr-x  4 skt001 skt001     4096 Nov 14 18:23 resources
+-rwxr-xr-x  1 skt001 skt001  9315016 Nov 14 18:23 run
+
+-rwxr-xr-x  1 skt001 skt001  9315016 Nov 14 18:23 run
+skt001@deskmini:[~/.config/voicevox/vvpp-engines/VOICEVOX_Engine+074fc39e-678b-4c13-8916-ffca8d505d1d]$ run
+Command 'run' not found, but there are 15 similar ones.
+skt001@deskmini:[~/.config/voicevox/vvpp-engines/VOICEVOX_Engine+074fc39e-678b-4c13-8916-ffca8d505d1d]$ ./run
+voicevox_engine/cpu_execution.py:37: UserWarning: cpu_num_threads is set to 0. Setting it to an appropriate value.
+voicevox_engine/cpu_execution.py:83: UserWarning: CPU affinity is left unchanged because Linux CPU capacity is unavailable.
+2026-12-02T00:04:01.194087+09:00  WARN ort::logging: GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"
+2026-12-02T00:04:01.194974+09:00  INFO voicevox_core::synthesizer: CPUを利用します
+reading /home/skt001/.local/share/voicevox-engine/user.dict_csv-18b24b0d-e240-49d7-940f-0a7eec463c5b.tmp ... 98
+emitting double-array: 100% |###########################################|
+
+done!
+INFO:     Started server process [3168]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://localhost:50021 (Press CTRL+C to quit)
+
+skt001@deskmini:[~/voicevox]$ time bash -c 'curl -s -X POST "http://localhost:50021/audio_query?speaker=3" --get --data-urlencode "text=こんにちは、音声合成のテストです" | curl -s -X POST -H "Content-Type: application/json" -d @- "http://localhost:50021/synthesis?speaker=3" -o test.wav && aplay test.wav'
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 24000 Hz, Mono
+
+real    0m9.423s
+user    0m0.025s
+sys     0m0.059s
+skt001@deskmini:[~/voicevox]$ time bash -c 'curl -s -X POST "http://localhost:50021/audio_query?speaker=3" --get --data-urlencode "text=こんにちは、音声合成のテストです" | curl -s -X POST -H "Content-Type: application/json" -d @- "http://localhost:50021/synthesis?speaker=3" -o test.wav && aplay test.wav'
+Playing WAVE 'test.wav' : Signed 16 bit Little Endian, Rate 24000 Hz, Mono
+
+real    0m7.750s
+user    0m0.000s
+sys     0m0.043s
+
+k回目だけちょっと長い
+
+run した側にはログが出る
+
+INFO:     127.0.0.1:59886 - "POST /audio_query?speaker=3&text=%e3%81%93%e3%82%93%e3%81%ab%e3%81%a1%e3%81%af%e3%80%81%e9%9f%b3%e5%a3%b0%e5%90%88%e6%88%90%e3%81%ae%e3%83%86%e3%82%b9%e3%83%88%e3%81%a7%e3%81%99 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33914 - "POST /synthesis?speaker=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56406 - "POST /audio_query?speaker=3&text=%e3%81%93%e3%82%93%e3%81%ab%e3%81%a1%e3%81%af%e3%80%81%e9%9f%b3%e5%a3%b0%e5%90%88%e6%88%90%e3%81%ae%e3%83%86%e3%82%b9%e3%83%88%e3%81%a7%e3%81%99 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56418 - "POST /synthesis?speaker=3 HTTP/1.1" 200 OK
+
+

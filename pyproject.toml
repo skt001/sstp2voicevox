@@ -1,0 +1,6 @@
+[project]
+name = "sstp2voicevox"
+version = "0.1.0"
+description = "SSTP to VOICEVOX speech: sstp2script.py receives SSTP and writes plain-text files named <uuid>_<modelid>.txt into txt_queue, script2voicevox.py synthesizes them through the VOICEVOX ENGINE into voice_queue and plays them, moving both queues' files to done."
+requires-python = ">=3.12,<3.13"
+dependencies = []
