@@ -36,8 +36,8 @@ curl http://localhost:50021/speakers
 
 2段階になっている。
 
-1. POST /audio_query?speaker=<スタイルID> に text を渡してクエリ（JSON）を得る
-2. その JSON を POST /synthesis?speaker=<スタイルID> のボディにして wav を得る
+1. `POST /audio_query?speaker=<スタイルID>` に text を渡してクエリ（JSON）を得る
+2. その JSON を `POST /synthesis?speaker=<スタイルID>` のボディにして wav を得る
 
 speaker に渡すのはスタイル ID。たとえば、ずんだもん ノーマルは 3、東北きりたん ノーマルは 108。ID は /speakers の戻りで引ける（エンジンの版ごとに固定）。
 
@@ -49,7 +49,7 @@ speaker に渡すのはスタイル ID。たとえば、ずんだもん ノー�
 ./run --port 50021
 ```
 
-エンジンの置き場所は ~/.config/voicevox/vvpp-engines/VOICEVOX_Engine+<エンジンID>/ で、run はその中にある。場所を忘れたらこれで探せる。
+エンジンの置き場所は `~/.config/voicevox/vvpp-engines/VOICEVOX_Engine+<エンジンID>/` で、run はその中にある。場所を忘れたらこれで探せる。
 
 ```
 find ~ -name "engine_manifest.json" 2>/dev/null

@@ -2,8 +2,10 @@
 """sstp2script.py: receive SSTP and write what the ghost says as
 plain-text files for script2voicevox.py.
 
-Listens for SEND SSTP/1.1 requests. In the Script header, the
-tags that take effect are the casting tags \\0 and \\1: they
+Listens for SSTP requests and forwards them to SSP at
+127.0.0.1:9821 by default. SEND requests with a Script header
+are also queued for speech. In the Script header, the tags that
+take effect are the casting tags \\0 and \\1: they
 choose the voice. The escapes \\\\ and \\% become the literal
 characters they stand for. Each run of text under one scope
 becomes one file in --out (default txt_queue in the current
@@ -15,16 +17,15 @@ model id is resolved here, where the script is seen: --main
 (default 3, Zundamon normal) speaks \\1. Text before any casting
 tag belongs to \\0, as in SakuraScript.
 
-Files are written under a temporary name and renamed into place,
-and the 200 reply is sent only after the files are in the queue:
-the sender is answered as soon as the text is queued, while the
-synthesis happens later in script2voicevox.py. A SEND request
-with a Script header is queued and answered 200; any other
-request is answered 400, before any file is written.
+Files are written under a temporary name and renamed into place.
+After queueing, SSP's response is relayed as bytes. If SSP does
+not respond, a SEND with a Script header receives 200 and other
+requests receive 400. Synthesis happens later in
+script2voicevox.py.
 
 Usage:
-  uv run sstp2script.py [--host H] [--port P] [--out DIR]
-                        [--main ID] [--sub ID]
+  uv run sstp2script.py [--host H] [--port P] [--ssp-port P]
+                        [--out DIR] [--main ID] [--sub ID]
 
 Exit codes: 0 stopped by Ctrl-C, 1 bind failure or bad folder.
 """
@@ -38,6 +39,7 @@ from pathlib import Path
 from queue_paths import default_queue_path
 
 MAX_REQUEST = 1 << 20  # bytes; an SSTP request is a few KB at most
+SSP_TIMEOUT = 2.0  # seconds for connecting, sending and receiving
 TAG_NAME_CHARS = ("abcdefghijklmnopqrstuvwxyz"
                   "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                   "0123456789_*!-")
@@ -151,8 +153,45 @@ def parse_request(data: bytes) -> tuple[str, str] | None:
     return raw[b"script"].decode(codec, errors="replace"), charset
 
 
+def forward_to_ssp(conn: socket.socket, request: bytes, port: int) -> bool:
+    """Relay SSP's response, returning False if no response was received."""
+    deadline = time.monotonic() + SSP_TIMEOUT
+    try:
+        upstream = socket.create_connection(
+            ("127.0.0.1", port), timeout=SSP_TIMEOUT)
+    except OSError as e:
+        print(f"SSP unavailable on port {port}: {e}", file=sys.stderr)
+        return False
+
+    received = False
+    with upstream:
+        try:
+            upstream.settimeout(max(0.001, deadline - time.monotonic()))
+            upstream.sendall(request)
+        except OSError as e:
+            print(f"SSP forwarding failed: {e}", file=sys.stderr)
+            return False
+        while True:
+            try:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("response deadline exceeded")
+                upstream.settimeout(remaining)
+                chunk = upstream.recv(65536)
+            except OSError as e:
+                print(f"SSP response incomplete or unavailable: {e}",
+                      file=sys.stderr)
+                return received
+            if not chunk:
+                if not received:
+                    print("SSP closed without a response", file=sys.stderr)
+                return received
+            conn.sendall(chunk)
+            received = True
+
+
 def handle(conn: socket.socket, out_dir: Path, names: Uuid7,
-           main_id: int, sub_id: int) -> None:
+           main_id: int, sub_id: int, ssp_port: int) -> None:
     conn.settimeout(10)
     data = b""
     while b"\r\n\r\n" not in data and len(data) <= MAX_REQUEST:
@@ -161,20 +200,24 @@ def handle(conn: socket.socket, out_dir: Path, names: Uuid7,
             break
         data += chunk
     parsed = parse_request(data) if data else None
+    if parsed is not None:
+        script, _charset = parsed
+        for scope, run in segments(script):
+            model_id = main_id if scope == 0 else sub_id
+            filename = f"{names.next()}_{model_id}.txt"
+            tmp = out_dir / f".tmp-{filename}"
+            tmp.write_text(run, encoding="utf-8")
+            tmp.rename(out_dir / filename)
+            print(f"queued: {filename} ({run[:40]})", flush=True)
+    else:
+        print("not queued: not a SEND request with a Script header",
+              flush=True)
+    if data and forward_to_ssp(conn, data, ssp_port):
+        return
     if parsed is None:
         conn.sendall(b"SSTP/1.1 400 Bad Request\r\n\r\n")
-        print("rejected: not a SEND request with a Script header",
-              flush=True)
-        return
-    script, _charset = parsed
-    for scope, run in segments(script):
-        model_id = main_id if scope == 0 else sub_id
-        filename = f"{names.next()}_{model_id}.txt"
-        tmp = out_dir / f".tmp-{filename}"
-        tmp.write_text(run, encoding="utf-8")
-        tmp.rename(out_dir / filename)
-        print(f"queued: {filename} ({run[:40]})", flush=True)
-    conn.sendall(b"SSTP/1.1 200 OK\r\n\r\n")
+    else:
+        conn.sendall(b"SSTP/1.1 200 OK\r\n\r\n")
 
 
 def main() -> int:
@@ -185,6 +228,8 @@ def main() -> int:
                         help="listen address (default 0.0.0.0)")
     parser.add_argument("--port", type=int, default=9801,
                         help="listen port (default 9801)")
+    parser.add_argument("--ssp-port", type=int, default=9821,
+                        help="SSP port on 127.0.0.1 (default 9821)")
     parser.add_argument(
         "--out", dest="out_dir", default=default_queue_path("txt_queue"),
         help="text queue folder (default: txt_queue in the working "
@@ -196,6 +241,11 @@ def main() -> int:
                         help="style id for \\1 (default 3, "
                              "Zundamon normal)")
     args = parser.parse_args()
+
+    if not 1 <= args.ssp_port <= 65535:
+        parser.error("--ssp-port must be between 1 and 65535")
+    if args.port == args.ssp_port:
+        parser.error("--port and --ssp-port must be different")
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -210,6 +260,7 @@ def main() -> int:
         return 1
     server.listen(5)
     print(f"sstp2script: listening on {args.host}:{args.port}, "
+          f"SSP 127.0.0.1:{args.ssp_port}, "
           f"queue {out_dir}, main {args.main}, sub {args.sub}",
           flush=True)
     try:
@@ -218,7 +269,7 @@ def main() -> int:
             with conn:
                 try:
                     handle(conn, out_dir, names,
-                           args.main, args.sub)
+                           args.main, args.sub, args.ssp_port)
                 except OSError as e:
                     print(f"request failed: {e}", file=sys.stderr)
     except KeyboardInterrupt:
