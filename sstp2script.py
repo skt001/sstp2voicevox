@@ -6,7 +6,8 @@ Listens for SEND SSTP/1.1 requests. In the Script header, the
 tags that take effect are the casting tags \\0 and \\1: they
 choose the voice. The escapes \\\\ and \\% become the literal
 characters they stand for. Each run of text under one scope
-becomes one file in --out (default ./txt_queue), named
+becomes one file in --out (default txt_queue in the current
+working directory, or beside the executable when frozen), named
 <uuid>_<modelid>.txt and holding the plain text;
 <uuid> is a monotonic UUIDv7, so name order is arrival order. The
 model id is resolved here, where the script is seen: --main
@@ -33,6 +34,8 @@ import socket
 import sys
 import time
 from pathlib import Path
+
+from queue_paths import default_queue_path
 
 MAX_REQUEST = 1 << 20  # bytes; an SSTP request is a few KB at most
 TAG_NAME_CHARS = ("abcdefghijklmnopqrstuvwxyz"
@@ -182,8 +185,10 @@ def main() -> int:
                         help="listen address (default 0.0.0.0)")
     parser.add_argument("--port", type=int, default=9801,
                         help="listen port (default 9801)")
-    parser.add_argument("--out", dest="out_dir", default="./txt_queue",
-                        help="text queue folder (default ./txt_queue)")
+    parser.add_argument(
+        "--out", dest="out_dir", default=default_queue_path("txt_queue"),
+        help="text queue folder (default: txt_queue in the working "
+             "directory, or beside the frozen executable)")
     parser.add_argument("--main", type=int, default=108,
                         help="style id for \\0 (default 108, "
                              "Tohoku Kiritan normal)")

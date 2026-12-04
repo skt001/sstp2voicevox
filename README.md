@@ -33,19 +33,21 @@ SEND SSTP/1.1 を待ち受ける。Script の中で効くのは \0 と \1 の
 
 - txt_queue の <uuid>_<modelid>.txt を文に割り、ファイル名の
   style id で文ごとに合成する。文の区切りは 。、！、？ と、
-  「. 」（ピリオドと空白）。wav は文ごとに新しい UUIDv7 の
-  名前で voice_queue へ書くので、名前順が文の順になる。
+  「. 」（ピリオドと空白）。まず中間フォルダに合成し、
+  全文の合成が成功したら wav を voice_queue へ移す。
+  wav は文ごとに新しい UUIDv7 の名前なので、名前順が文の順になる。
   テキストは txt_done へ移す。合成は文の単位で行い、
   長文の一括合成がエンジンのメモリを使い切る事態を避ける
-- voice_queue の wav を再生コマンド（デフォルト aplay）で鳴らし、
-  voice_done へ移す
+- voice_queue の wav は Windows なら winsound、それ以外なら
+  aplay で再生し、voice_done へ移す。--player CMD で外部コマンドを
+  指定して上書きできる
 - どちらの done でも、名前が重なれば "_" を前に足してずらし、
   既存のファイルはそのまま残す。処理済みのファイルは
   done へ移して残す
 - 合成か再生に失敗したら、そのファイルをキューに残したまま
   終了コード 1 で異常終了する。途中で失敗した場合は、
-  合成済みの文の wav が voice_queue に残り、テキストは
-  txt_queue に残る
+  中間フォルダの wav は破棄され、テキストは txt_queue に残る。
+  再実行しても合成済み文が voice_queue に重複しない
 
 合成は VOICEVOX エンジンの HTTP API（デフォルト
 http://localhost:50021）で行う。voice-sample.py と同じ
@@ -84,3 +86,13 @@ voice-sample.py もこの仲間。配置は、ヘルパーが helper/、
 送信側から届く場所で sstp2script.py を、音を出す機械で
 script2voicevox.py を動かす。txt_queue は2者の受け渡し場所で、
 同じ機械なら同じフォルダを指せばよい。
+
+## 制限事項
+
+- Python で実行すると、各キューと done フォルダの既定値は
+  カレントディレクトリ基準。PyInstaller などで exe 化した場合は
+  exe のあるフォルダ基準に切り替える想定だが、exe 化とその動作は
+  未確認。既定値を使う場合は2つの exe を同じフォルダに置き、
+  そのフォルダへの書き込み権限を確保する。
+- `--out` や `--txt-queue` などで明示的に指定した相対パスは、
+  exe 化した場合もカレントディレクトリ基準。

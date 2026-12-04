@@ -1,0 +1,13 @@
+# Runtime queues and processed media
+/txt_queue/
+/txt_done/
+/voice_queue/
+/voice_done/
+
+# Local VOICEVOX launcher symlink created by helper/link-run.sh
+voicevox-run
+
+# Python and local environment
+__pycache__/
+*.py[cod]
+/.venv/

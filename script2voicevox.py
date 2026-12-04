@@ -3,6 +3,9 @@
 
 Resident. The loop works two queues:
 
+  Default queue and done folders are relative to the working
+  directory, or to the executable's directory when frozen.
+
   --txt-queue (default ./txt_queue) holds <uuid>_<modelid>.txt
   files written by sstp2script.py, holding plain Japanese text.
   Each one, smallest name first (the names lead with a
@@ -19,8 +22,9 @@ Resident. The loop works two queues:
   the separator between items in a longer manuscript.
 
   --voice-queue holds wav files. Each one, smallest name first, is
-  played once with the player command (default aplay) and then
-  moved to --voice-done (default ./voice_done).
+  played once with the platform player (winsound on Windows,
+  aplay elsewhere) and then moved to --voice-done
+  (default ./voice_done). --player overrides the default.
 
 Synthesis is the VOICEVOX ENGINE's HTTP API (default
 http://localhost:50021): /audio_query, then /synthesis, the same
@@ -33,17 +37,17 @@ queue plays on the player alone.
 Every processed file moves to its done folder and stays there,
 ready to replay. A file whose destination name is already taken
 in a done folder is renamed by prepending "_" until its name is
-free. Wavs are written under a temporary name and renamed into
-place, so a wav in the queue is always complete.
+free. Each text is synthesized in a temporary subdirectory of the
+voice queue; its wavs are moved into the queue only after all its
+sentences have been synthesized.
 
 A synthesis or playback failure stops the run with an error,
 leaving the file in its queue, so a broken audio path surfaces
-at once. When a synthesis fails partway through a text, the
-sentences already synthesized stay in the voice queue and the
-text stays in the text queue, so a later run synthesizes that
-text again from its first sentence. The program handles the
-text files named <uuid>_<modelid>.txt; every other file in the
-folder stays as it is.
+at once. If synthesis fails partway through a text, its staged
+wav files are discarded and the text stays in the text queue, so
+a later run can retry without duplicating already queued sentences.
+The program handles the text files named <uuid>_<modelid>.txt;
+every other file in the folder stays as it is.
 
 Usage:
   uv run script2voicevox.py [--txt-queue DIR] [--txt-done DIR]
@@ -54,15 +58,19 @@ Exit codes: 0 stopped by Ctrl-C, 1 synthesis or playback
 failure, or bad folders.
 """
 import argparse
+import platform
 import re
 import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+from queue_paths import default_queue_path
 
 TIMEOUT = 120  # seconds per request; CPU synthesis is slow
 
@@ -101,9 +109,23 @@ def split_sentences(text: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
+def selected_player(player: str) -> str:
+    """Resolve the automatic player name for the current platform."""
+    if player == "auto":
+        return "winsound" if platform.system() == "Windows" else "aplay"
+    return player
+
+
 def play_one(player: str, path: Path) -> int:
-    """Play one wav file; return the player's exit code."""
-    return subprocess.run([player, str(path)]).returncode
+    """Play one wav file; return zero on success or the player's exit code."""
+    resolved_player = selected_player(player)
+    if player == "auto" and resolved_player == "winsound":
+        import winsound
+
+        winsound.PlaySound(str(path), winsound.SND_FILENAME)
+        return 0
+    return subprocess.run(
+        [resolved_player, str(path)]).returncode
 
 
 def free_dest(out_dir: Path, name: str) -> Path:
@@ -151,20 +173,22 @@ def convert(engine: str, txt_queue: Path, txt_done: Path,
     for path in texts:
         _, model_id = parse_text_name(path.name)
         text = path.read_text(encoding="utf-8")
-        for sentence in split_sentences(text):
-            try:
-                wav = synthesize(engine, model_id, sentence)
-            except Exception as e:
-                print(f"synthesis failed: {path.name} "
-                      f"(style {model_id}): {e} "
-                      f"(left in {txt_queue})", file=sys.stderr)
-                return False
-            filename = f"{names.next()}.wav"
-            tmp = voice_queue / f".tmp-{filename}"
-            tmp.write_bytes(wav)
-            tmp.rename(voice_queue / filename)
-            print(f"synthesized: {path.name} -> {filename}",
-                  flush=True)
+        with tempfile.TemporaryDirectory(
+                prefix=".staging-", dir=voice_queue) as staging:
+            for sentence in split_sentences(text):
+                try:
+                    wav = synthesize(engine, model_id, sentence)
+                except Exception as e:
+                    print(f"synthesis failed: {path.name} "
+                          f"(style {model_id}): {e} "
+                          f"(left in {txt_queue})", file=sys.stderr)
+                    return False
+                filename = f"{names.next()}.wav"
+                (Path(staging) / filename).write_bytes(wav)
+            for staged_wav in sorted(Path(staging).glob("*.wav")):
+                staged_wav.rename(voice_queue / staged_wav.name)
+                print(f"synthesized: {path.name} -> {staged_wav.name}",
+                      flush=True)
         dest = free_dest(txt_done, path.name)
         shutil.move(str(path), str(dest))
     return True
@@ -173,16 +197,21 @@ def convert(engine: str, txt_queue: Path, txt_done: Path,
 def play(voice_queue: Path, voice_done: Path, player: str) -> bool:
     """Play every queued wav, smallest name first. Returns False
     when a playback failed and the run must stop."""
+    player_name = selected_player(player)
     wavs = sorted(p for p in voice_queue.iterdir()
                   if p.is_file() and p.suffix == ".wav")
     for path in wavs:
         try:
             code = play_one(player, path)
         except FileNotFoundError:
-            print(f"player not found: {player}", file=sys.stderr)
+            print(f"player not found: {player_name}", file=sys.stderr)
             return False
-        except OSError:
-            continue  # vanished between listing and playing
+        except OSError as e:
+            print(f"cannot start player {player_name}: {e}", file=sys.stderr)
+            return False
+        except RuntimeError as e:
+            print(f"playback failed ({player_name}): {e}", file=sys.stderr)
+            return False
         if code != 0:
             print(f"playback failed ({code}): {path.name} "
                   f"(left in {voice_queue})", file=sys.stderr)
@@ -198,19 +227,21 @@ def main() -> int:
         description="Synthesize the text queue through the "
                     "VOICEVOX ENGINE and play the voice queue, "
                     "moving both to done.")
-    parser.add_argument("--txt-queue", default="./txt_queue",
-                        help="text queue folder (default ./txt_queue)")
-    parser.add_argument("--txt-done", default="./txt_done",
+    parser.add_argument("--txt-queue", default=default_queue_path("txt_queue"),
+                        help="text queue folder (default txt_queue)")
+    parser.add_argument("--txt-done", default=default_queue_path("txt_done"),
                         help="folder synthesized texts move to "
-                             "(default ./txt_done)")
-    parser.add_argument("--voice-queue", default="./voice_queue",
+                             "(default txt_done)")
+    parser.add_argument("--voice-queue", default=default_queue_path("voice_queue"),
                         help="voice queue folder "
-                             "(default ./voice_queue)")
-    parser.add_argument("--voice-done", default="./voice_done",
+                             "(default voice_queue)")
+    parser.add_argument("--voice-done", default=default_queue_path("voice_done"),
                         help="folder played wavs move to "
-                             "(default ./voice_done)")
-    parser.add_argument("--player", default="aplay",
-                        help="playback command (default aplay)")
+                             "(default voice_done)")
+    parser.add_argument(
+        "--player", default="auto",
+        help="playback command (default: winsound on Windows, "
+             "aplay elsewhere; use auto to select automatically)")
     parser.add_argument("--engine", default="http://localhost:50021",
                         help="VOICEVOX ENGINE base URL "
                              "(default http://localhost:50021)")
@@ -226,7 +257,7 @@ def main() -> int:
         folder.mkdir(parents=True, exist_ok=True)
     print(f"script2voicevox: engine at {args.engine}; "
           f"{txt_queue} -> {voice_queue} -> {voice_done} "
-          f"via {args.player}", flush=True)
+          f"via {selected_player(args.player)}", flush=True)
     names = Uuid7()
     try:
         while True:
